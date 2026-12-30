@@ -5,6 +5,7 @@ Le stesse novità sono nel programma in cinque lingue: `web/lang/*.json`, chiave
 ## Versione 0.1.0-beta.3
 
 ### Modificato
+- Il programma si chiama Wolmuti Ping anche nei file delle copie già installate. Se avevi creato un collegamento alla versione portatile, ricrealo.
 - Le email di avviso riportano il nome nuovo anche nelle intestazioni tecniche.
 
 ## Versione 0.1.0-beta.2

@@ -4,7 +4,7 @@
 <key>CFBundleName</key><string>Wolmuti Ping</string>
 <key>CFBundleDisplayName</key><string>Wolmuti Ping</string>
 <key>CFBundleIdentifier</key><string>com.wolmuti.universal-ping</string>
-<key>CFBundleExecutable</key><string>universal-ping</string>
+<key>CFBundleExecutable</key><string>wolmuti-ping</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleIconFile</key><string>icon</string>
 <key>CFBundlePackageType</key><string>APPL</string>

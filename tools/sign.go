@@ -56,6 +56,9 @@ func main() {
 	files := map[string]file{}
 	for k, n := range map[string]string{
 		"windows-setup": p + "Windows_x64_Setup.exe", "windows-setup-arm64": p + "Windows_arm64_Setup.exe",
+		"windows-portable-2": p + "Windows_x64_Portable.zip", "windows-portable-arm64-2": p + "Windows_arm64_Portable.zip", "macos-2": p + "macOS_universal.zip",
+		"linux-portable-amd64-2": p + "Linux_x64_Portable.tar.gz", "linux-portable-arm64-2": p + "Linux_arm64_Portable.tar.gz",
+		// fino alla 0.1.0-beta.2 il programma cerca i nomi vecchi
 		"windows-portable": u + "_Windows_x64.zip", "windows-portable-arm64": u + "_Windows_arm64.zip", "macos": u + "_macOS_universal.zip",
 		"linux-deb-amd64": p + "Linux_x64.deb", "linux-deb-arm64": p + "Linux_arm64.deb", "linux-rpm-amd64": p + "Linux_x64.rpm", "linux-rpm-arm64": p + "Linux_arm64.rpm",
 		"linux-portable-amd64": u + "_Linux_x64.tar.gz", "linux-portable-arm64": u + "_Linux_arm64.tar.gz",

@@ -46,7 +46,7 @@ func playFile(p string) error {
 }
 
 func desktopNotify(title, text string) error {
-	return exec.Command("notify-send", "-a", appName, "-i", "universal-ping", "-u", "critical", "--", title, text).Run()
+	return exec.Command("notify-send", "-a", appName, "-i", "wolmuti-ping", "-u", "critical", "--", title, text).Run()
 }
 
 var awake *exec.Cmd
@@ -75,7 +75,8 @@ func setAutostart(on bool) error {
 	if err != nil {
 		return err
 	}
-	p := filepath.Join(d, "autostart", "universal-ping.desktop")
+	p := filepath.Join(d, "autostart", "wolmuti-ping.desktop")
+	os.Remove(filepath.Join(d, "autostart", "universal-ping.desktop")) // nome usato fino alla 0.1.0-beta.2
 	if !on {
 		if err = os.Remove(p); os.IsNotExist(err) {
 			return nil
@@ -86,7 +87,7 @@ func setAutostart(on bool) error {
 		return err
 	}
 	q := strings.NewReplacer(`\`, `\\\\`, `"`, `\\"`, "`", "\\\\`", "$", `\\$`, "%", "%%").Replace(exePath())
-	return os.WriteFile(p, []byte("[Desktop Entry]\nType=Application\nName=Wolmuti Ping\nExec=\""+q+"\" -background\nIcon=universal-ping\nX-GNOME-Autostart-enabled=true\n"), 0o644)
+	return os.WriteFile(p, []byte("[Desktop Entry]\nType=Application\nName=Wolmuti Ping\nExec=\""+q+"\" -background\nIcon=wolmuti-ping\nX-GNOME-Autostart-enabled=true\n"), 0o644)
 }
 
 func detach(c *exec.Cmd) { c.SysProcAttr = &syscall.SysProcAttr{Setsid: true} }

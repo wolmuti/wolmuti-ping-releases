@@ -14,7 +14,7 @@ rd = lambda p: open(os.path.join(R, p), encoding='utf-8').read()
 L = ['IT', 'EN', 'FR', 'PT', 'ES']
 PDF = [f'Wolmuti-Ping-{V}-{l}.pdf' for l in L]
 P = f'{OUT}/WolmutiPing_{V}_'
-UP = f'{OUT}/UniversalPing_{V}_update_'  # pacchetti di aggiornamento: tengono i nomi interni attesi dalle copie già installate
+UP = f'{OUT}/UniversalPing_{V}_update_'  # per aggiornare le copie fino alla 0.1.0-beta.2, che dentro cercano i nomi vecchi; poi il programma si rinomina da solo
 
 # prima le prove: se una fallisce non si crea nessun pacchetto
 for f in PDF:
@@ -39,8 +39,8 @@ json.dump(res, open(W + '/winres.json', 'w'))
 run('go-winres', 'make', '--in', W + '/winres.json', '--out', R + '/rsrc', '--arch', 'amd64,arm64', cwd=R)
 
 ld = f'-s -w -X main.version={a.label or V}' + (f' -X main.siteURL={a.site}' if a.site else '') + (f' -X main.updateKey={a.pubkey}' if a.pubkey else '')
-def build(goos, arch, out, extra=''):
-    run('go', 'build', '-trimpath', '-ldflags', ld + extra, '-o', out, '.', cwd=R, env={**os.environ, 'CGO_ENABLED': '0', 'GOOS': goos, 'GOARCH': arch})
+def build(goos, arch, out, extra='', pkg='.'):
+    run('go', 'build', '-trimpath', '-ldflags', ld + extra, '-o', out, pkg, cwd=R, env={**os.environ, 'CGO_ENABLED': '0', 'GOOS': goos, 'GOARCH': arch})
 try:
     with ThreadPoolExecutor(3) as ex:
         list(ex.map(lambda t: build(*t), [*[t for g in ('amd64', 'arm64') for t in (('windows', g, f'{W}/win-{g}.exe', ' -H windowsgui'), ('windows', g, f'{W}/wincli-{g}.exe'))], ('linux', 'amd64', W + '/lin-amd64'), ('linux', 'arm64', W + '/lin-arm64'), ('darwin', 'amd64', W + '/mac-amd64'), ('darwin', 'arm64', W + '/mac-arm64')]))
@@ -82,33 +82,36 @@ for go, m in (('amd64', 'x64'), ('arm64', 'arm64')):
     zipdir(os.path.dirname(d), f'{P}Windows_{m}_Portable.zip'); zipdir(legacy(d, 'WolmutiPing.exe', 'UniversalPing.exe'), f'{UP}Windows_{m}.zip')
     run('makensis', '-V2', f'-DVERSION={V}', f'-DVI={SHORT}.0', f'-DOUT={P}Windows_{m}_Setup.exe', f'-DSRC={d}', f'-DRES={W}/ic', f'-DLIC={W}/lic', f'-DARCH={m}', R + '/packaging/installer.nsi')
 
-# Linux (il nome del pacchetto resta universal-ping, così gli aggiornamenti sostituiscono la versione installata)
+# Linux (il pacchetto wolmuti-ping prende il posto di universal-ping; il comando vecchio resta come collegamento)
 for go, m in (('amd64', 'x64'), ('arm64', 'arm64')):
     d = portable('linp-' + go, 'linux')
     shutil.copy(W + '/lin-' + go, d + '/wolmuti-ping'); os.chmod(d + '/wolmuti-ping', 0o755)
     tardir(os.path.dirname(d), f'{P}Linux_{m}_Portable.tar.gz'); tardir(legacy(d, 'wolmuti-ping', 'universal-ping'), f'{UP}Linux_{m}.tar.gz')
-    c = [{'src': d + '/wolmuti-ping', 'dst': '/usr/bin/universal-ping'}, *[{'src': '/usr/bin/universal-ping', 'dst': '/usr/bin/' + n, 'type': 'symlink'} for n in ('wolmuti-ping', 'uping')], {'src': R + '/packaging/universal-ping.desktop', 'dst': '/usr/share/applications/universal-ping.desktop'}, {'src': R + '/web/img/icon.svg', 'dst': '/usr/share/icons/hicolor/scalable/apps/universal-ping.svg'}, {'src': png(256), 'dst': '/usr/share/icons/hicolor/256x256/apps/universal-ping.png'}]
-    c += [{'src': f'{d}/{f}', 'dst': '/usr/share/doc/universal-ping/' + f} for f in PDF + ['LICENZA-LICENSE.txt', 'THIRD-PARTY.txt']]
-    cfg = {'name': 'universal-ping', 'arch': go, 'platform': 'linux', 'version': V, 'maintainer': 'wolmuti <support@wolmuti.com>', 'vendor': 'wolmuti', 'homepage': 'https://wolmuti.com', 'license': 'Proprietary (free)', 'section': 'net', 'description': 'Wolmuti Ping BETA\nContinuous ping with logs and alerts. Ping continuo con registri e avvisi.', 'contents': c,
-           'overrides': {'deb': {'recommends': ['iputils-ping', 'libnotify-bin', 'xdg-utils']}, 'rpm': {'recommends': ['iputils', 'libnotify', 'xdg-utils']}}}
+    c = [{'src': d + '/wolmuti-ping', 'dst': '/usr/bin/wolmuti-ping'}, *[{'src': '/usr/bin/wolmuti-ping', 'dst': '/usr/bin/' + n, 'type': 'symlink'} for n in ('universal-ping', 'uping')], {'src': R + '/packaging/wolmuti-ping.desktop', 'dst': '/usr/share/applications/wolmuti-ping.desktop'}, {'src': R + '/web/img/icon.svg', 'dst': '/usr/share/icons/hicolor/scalable/apps/wolmuti-ping.svg'}, {'src': png(256), 'dst': '/usr/share/icons/hicolor/256x256/apps/wolmuti-ping.png'}]
+    c += [{'src': f'{d}/{f}', 'dst': '/usr/share/doc/wolmuti-ping/' + f} for f in PDF + ['LICENZA-LICENSE.txt', 'THIRD-PARTY.txt']]
+    cfg = {'name': 'wolmuti-ping', 'replaces': ['universal-ping'], 'provides': ['universal-ping'], 'arch': go, 'platform': 'linux', 'version': V, 'maintainer': 'wolmuti <support@wolmuti.com>', 'vendor': 'wolmuti', 'homepage': 'https://wolmuti.com', 'license': 'Proprietary (free)', 'section': 'net', 'description': 'Wolmuti Ping BETA\nContinuous ping with logs and alerts. Ping continuo con registri e avvisi.', 'contents': c,
+           'overrides': {'deb': {'conflicts': ['universal-ping'], 'recommends': ['iputils-ping', 'libnotify-bin', 'xdg-utils']}, 'rpm': {'recommends': ['iputils', 'libnotify', 'xdg-utils']}}}
     json.dump(cfg, open(f'{W}/nfpm-{go}.yaml', 'w'))
     for k in ('deb', 'rpm'): run('nfpm', 'package', '-f', f'{W}/nfpm-{go}.yaml', '-p', k, '-t', f'{P}Linux_{m}.{k}')
 
 # macOS: binario universale (Intel e Apple Silicon) e firma ad hoc
 m = f'{W}/mac'; C = m + '/Wolmuti Ping.app/Contents'
 for s in ('MacOS', 'Resources'): os.makedirs(f'{C}/{s}')
-parts = [(0x01000007, 3, open(W + '/mac-amd64', 'rb').read()), (0x0100000C, 0, open(W + '/mac-arm64', 'rb').read())]
-off, hdr, body = 1 << 14, struct.pack('>II', 0xCAFEBABE, 2), b''
-for cpu, sub, b in parts:
-    o = off + len(body); hdr += struct.pack('>IIIII', cpu, sub, o, len(b), 14); body += b + b'\0' * (-len(b) % (1 << 14))
-exe = C + '/MacOS/universal-ping'; open(exe, 'wb').write(hdr.ljust(off, b'\0') + body); os.chmod(exe, 0o755)
+def fat(x, arm, out):
+    off, hdr, body = 1 << 14, struct.pack('>II', 0xCAFEBABE, 2), b''
+    for cpu, sub, f in ((0x01000007, 3, x), (0x0100000C, 0, arm)):
+        b = open(f, 'rb').read(); hdr += struct.pack('>IIIII', cpu, sub, off + len(body), len(b), 14); body += b + b'\0' * (-len(b) % (1 << 14))
+    open(out, 'wb').write(hdr.ljust(off, b'\0') + body); os.chmod(out, 0o755)
+fat(W + '/mac-amd64', W + '/mac-arm64', C + '/MacOS/wolmuti-ping')
 open(C + '/Info.plist', 'w').write(rd('packaging/Info.plist').replace('@SHORT@', SHORT)); shutil.copy(W + '/ic/icon.icns', C + '/Resources/icon.icns')
 for l, t in AVVIO['rete'].items():
     os.makedirs(f'{C}/Resources/{l.lower()}.lproj'); open(f'{C}/Resources/{l.lower()}.lproj/InfoPlist.strings', 'w', encoding='utf-8').write(f'NSLocalNetworkUsageDescription = "{t}";\n')
 docs(C + '/Resources', None)
 run('rcodesign', 'sign', m + '/Wolmuti Ping.app', stderr=subprocess.DEVNULL)
 docs(m, 'mac'); zipdir(m, P + 'macOS_universal.zip')
-os.makedirs(W + '/upd-mac'); shutil.copytree(m + '/Wolmuti Ping.app', W + '/upd-mac/Universal Ping.app'); zipdir(W + '/upd-mac', UP + 'macOS_universal.zip')
+u = W + '/upd-mac/Universal Ping.app'; os.makedirs(W + '/upd-mac'); shutil.copytree(m + '/Wolmuti Ping.app', u)
+for g in ('amd64', 'arm64'): build('darwin', g, f'{W}/ponte-{g}', pkg='./packaging/ponte')
+fat(W + '/ponte-amd64', W + '/ponte-arm64', u + '/Contents/MacOS/universal-ping'); run('rcodesign', 'sign', u, stderr=subprocess.DEVNULL); zipdir(W + '/upd-mac', UP + 'macOS_universal.zip')
 
 shutil.copy(R + '/legal/LICENZA-LICENSE.txt', OUT)
 for f in PDF: shutil.copy(f'{R}/docs/{f}', OUT)

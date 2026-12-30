@@ -140,6 +140,8 @@ func verify(raw []byte, key, want string) (map[string]updFile, error) {
 }
 
 // kind dice quale pacchetto serve a questa installazione.
+// I tipi che finiscono in -2 usano i pacchetti con il nome nuovo. Quelli senza servono alle versioni fino alla 0.1.0-beta.2,
+// che dentro il pacchetto cercano ancora UniversalPing.
 func installKind() string {
 	switch runtime.GOOS {
 	case "windows":
@@ -150,9 +152,12 @@ func installKind() string {
 		if runtime.GOARCH == "arm64" {
 			k += "-arm64"
 		}
+		if portable {
+			k += "-2"
+		}
 		return k
 	case "darwin":
-		return "macos"
+		return "macos-2"
 	}
 	if strings.HasPrefix(exePath(), "/usr/") || strings.HasPrefix(exePath(), "/opt/") {
 		if exec.Command("dpkg-query", "-S", exePath()).Run() == nil {
@@ -160,7 +165,7 @@ func installKind() string {
 		}
 		return "linux-rpm-" + runtime.GOARCH
 	}
-	return "linux-portable-" + runtime.GOARCH
+	return "linux-portable-" + runtime.GOARCH + "-2"
 }
 
 func (u *updater) install(a *App) {
@@ -293,19 +298,19 @@ func apply(a *App, kind, dir, pkg string) error {
 			logf("%s", out)
 			return errors.New(T("v_cancelled"))
 		}
-	case kind == "macos":
+	case kind == "macos-2":
 		app := bundlePath(exe)
 		if app == "" || strings.Contains(exe, "/AppTranslocation/") {
 			return errors.New(T("v_move"))
 		}
-		x := filepath.Join(filepath.Dir(app), ".universal-ping-nuovo")
+		x := filepath.Join(filepath.Dir(app), ".wolmuti-ping-nuovo")
 		os.RemoveAll(x)
 		defer os.RemoveAll(x)
 		if err := unzip(pkg, x); err != nil {
 			return err
 		}
-		n := filepath.Join(x, "Universal Ping.app")
-		if err := tryRun(filepath.Join(n, "Contents", "MacOS", "universal-ping")); err != nil {
+		n := filepath.Join(x, "Wolmuti Ping.app")
+		if err := tryRun(filepath.Join(n, "Contents", "MacOS", "wolmuti-ping")); err != nil {
 			return err
 		}
 		old := filepath.Join(x, "vecchia.app")
@@ -316,6 +321,7 @@ func apply(a *App, kind, dir, pkg string) error {
 			os.Rename(old, app)
 			return err
 		}
+		exe = filepath.Join(app, "Contents", "MacOS", "wolmuti-ping")
 	default: // portatili
 		x := filepath.Join(dir, "x")
 		var err error
@@ -327,10 +333,10 @@ func apply(a *App, kind, dir, pkg string) error {
 		if err != nil {
 			return err
 		}
-		src := filepath.Join(x, "UniversalPing")
-		main := "universal-ping"
+		src := filepath.Join(x, "WolmutiPing")
+		main := "wolmuti-ping"
 		if runtime.GOOS == "windows" {
-			main = "UniversalPing.exe"
+			main = "WolmutiPing.exe"
 		}
 		if err = tryRun(filepath.Join(src, main)); err != nil {
 			return err
@@ -395,6 +401,45 @@ func swapFiles(src, dst, main, exe string) error {
 		}
 	}
 	return nil
+}
+
+// newPath: dove deve stare il programma quando è stato aggiornato da una versione con il nome vecchio; vuoto se va già bene.
+func newPath(exe string, portable bool) (from, to string) {
+	if b := bundlePath(exe); b != "" {
+		if filepath.Base(b) == "Universal Ping.app" && !strings.Contains(exe, "/AppTranslocation/") {
+			return b, filepath.Join(filepath.Dir(b), "Wolmuti Ping.app")
+		}
+		return "", ""
+	}
+	n := map[string]string{"UniversalPing.exe": "WolmutiPing.exe", "universal-ping": "wolmuti-ping"}[filepath.Base(exe)]
+	if !portable || n == "" {
+		return "", ""
+	}
+	return exe, filepath.Join(filepath.Dir(exe), n)
+}
+
+// renamed dà il nome nuovo al programma e lo riavvia da lì. Se non riesce si continua con il nome vecchio.
+func renamed() bool {
+	exe := exePath()
+	from, to := newPath(exe, portable)
+	if from == "" {
+		return false
+	}
+	if _, err := os.Lstat(to); err == nil {
+		return false // c'è già un altro programma con quel nome: non si tocca
+	}
+	if err := os.Rename(from, to); err != nil {
+		logf("nome nuovo: %v", err)
+		return false
+	}
+	c := exec.Command(to+strings.TrimPrefix(exe, from), os.Args[1:]...)
+	detach(c)
+	if err := c.Start(); err != nil {
+		logf("nome nuovo: %v", err)
+		os.Rename(to, from)
+		return false
+	}
+	return true
 }
 
 func copyFile(a, b string) error {

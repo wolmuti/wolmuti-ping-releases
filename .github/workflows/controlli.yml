@@ -35,6 +35,8 @@ jobs:
       versione: ${{ steps.crea.outputs.versione }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
@@ -45,12 +47,14 @@ jobs:
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
           go install github.com/tc-hib/go-winres@v0.3.3
           curl -fsSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components=1 -C "$HOME/go/bin"
-      - name: Pacchetti di prova, versione finta e versione da provare
+      - name: Pacchetti di prova, beta.2 con i nomi vecchi, versione finta e versione da provare
         id: crea
         run: |
           V=$(sed -n 's/^var version = "\(.*\)"/\1/p' main.go)
           echo "versione=$V" >> "$GITHUB_OUTPUT"
           K=$(go run tools/sign.go -genkey "$RUNNER_TEMP/k")
+          git worktree add "$RUNNER_TEMP/beta2" 3a10d57
+          python3 "$RUNNER_TEMP/beta2/tools/build.py" 0.1.0-beta.2 out/beta2 --site http://127.0.0.1:7080 --pubkey "$K"
           python3 tools/build.py "$V" out/vecchia --site http://127.0.0.1:7080 --pubkey "$K" --label 0.0.9
           python3 tools/build.py "$V" out/nuova --site http://127.0.0.1:7080 --pubkey "$K"
           go run tools/sign.go -key "$RUNNER_TEMP/k" -version "$V" -dir out/nuova
@@ -70,6 +74,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
+      V: ${{ needs.pacchetti.outputs.versione }}
       PROVA_ARM: ${{ runner.arch == 'ARM64' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
@@ -86,12 +91,16 @@ jobs:
       - name: Pacchetti (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo --preserve-env=PROVA_ARM python3 tools/prova.py out/vecchia out/nuova '${{ needs.pacchetti.outputs.versione }}'
-          docker run --rm -e PROVA_ARM -v "$PWD:/p" -w /p fedora:latest sh -c "dnf -qy install python3 iputils >/dev/null && python3 tools/prova.py out/vecchia out/nuova '${{ needs.pacchetti.outputs.versione }}' rpm"
+          sudo --preserve-env=PROVA_ARM python3 tools/prova.py out/beta2 out/nuova "$V"
+          sudo --preserve-env=PROVA_ARM python3 tools/prova.py out/vecchia out/nuova "$V" portatile deb
+          docker run --rm -e PROVA_ARM -v "$PWD:/p" -w /p fedora:latest sh -c "dnf -qy install python3 iputils >/dev/null && python3 tools/prova.py out/beta2 out/nuova $V rpm"
       - name: Pacchetti (Windows e Mac)
         if: runner.os != 'Linux'
         shell: bash
-        run: $(command -v python3 || command -v python) tools/prova.py out/vecchia out/nuova '${{ needs.pacchetti.outputs.versione }}'
+        run: |
+          P=$(command -v python3 || command -v python)
+          $P tools/prova.py out/beta2 out/nuova "$V"
+          $P tools/prova.py out/vecchia out/nuova "$V" $([ "$RUNNER_OS" = Windows ] && echo portatile installer || echo app)
       - uses: actions/upload-artifact@v7
         if: always()
         with:

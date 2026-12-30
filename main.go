@@ -71,7 +71,7 @@ func manualName(l string) string {
 
 func manualPath() string {
 	d := filepath.Dir(exePath())
-	for _, b := range []string{d, filepath.Join(d, "..", "Resources"), "/usr/share/doc/universal-ping"} {
+	for _, b := range []string{d, filepath.Join(d, "..", "Resources"), "/usr/share/doc/wolmuti-ping"} {
 		p := filepath.Join(b, manualName(curLang()))
 		if _, err := os.Stat(p); err == nil {
 			return p
@@ -173,6 +173,9 @@ func main() {
 			return
 		}
 	}
+	if renamed() {
+		return
+	}
 	if err := serve(in, !*bg, *after); err != nil {
 		logf("%v", err)
 		fmt.Fprintln(os.Stderr, err)
@@ -193,6 +196,11 @@ func serve(in instance, window, after bool) error {
 			writeAtomic(configPath()+".precedente", b)
 		}
 		cfg.AppVersion = version
+		if cfg.Settings.Autostart { // il programma può aver cambiato nome: l'avvio con il computer deve seguirlo
+			if e := setAutostart(true); e != nil {
+				logf("avvio automatico: %v", e)
+			}
+		}
 	}
 	langSetting.Store(cfg.Settings.Lang)
 	logf("avvio %s %s/%s portatile=%v", version, runtime.GOOS, runtime.GOARCH, portable)

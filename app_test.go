@@ -619,3 +619,19 @@ func TestWipe(t *testing.T) {
 		t.Fatal(es)
 	}
 }
+
+// Le copie aggiornate dalle versioni con il nome vecchio prendono quello nuovo.
+func TestNewPath(t *testing.T) {
+	for _, c := range []struct {
+		exe      string
+		portable bool
+		to       string
+	}{
+		{"/x/universal-ping", true, "/x/wolmuti-ping"}, {"/x/UniversalPing.exe", true, "/x/WolmutiPing.exe"}, {"/x/wolmuti-ping", true, ""}, {"/usr/bin/universal-ping", false, ""}, {"/x/altro", true, ""},
+		{"/A/Universal Ping.app/Contents/MacOS/wolmuti-ping", false, "/A/Wolmuti Ping.app"}, {"/A/Wolmuti Ping.app/Contents/MacOS/wolmuti-ping", false, ""}, {"/A/AppTranslocation/1/Universal Ping.app/Contents/MacOS/wolmuti-ping", false, ""},
+	} {
+		if _, to := newPath(filepath.FromSlash(c.exe), c.portable); filepath.ToSlash(to) != c.to {
+			t.Errorf("%s: %q invece di %q", c.exe, to, c.to)
+		}
+	}
+}
