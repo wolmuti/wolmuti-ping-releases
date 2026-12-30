@@ -1,0 +1,92 @@
+{
+ "windows": {
+  "IT": [
+   "Estrai tutto lo zip in una cartella e apri WolmutiPing.exe.",
+   "I dati restano nella cartella dati-data accanto al programma."
+  ],
+  "EN": [
+   "Extract the whole zip to a folder and open WolmutiPing.exe.",
+   "Your data stays in the dati-data folder next to the program."
+  ],
+  "FR": [
+   "Extrais tout le zip dans un dossier et ouvre WolmutiPing.exe.",
+   "Tes données restent dans le dossier dati-data à côté du programme."
+  ],
+  "PT": [
+   "Extrai todo o zip para uma pasta e abre WolmutiPing.exe.",
+   "Os teus dados ficam na pasta dati-data ao lado do programa."
+  ],
+  "ES": [
+   "Extrae todo el zip en una carpeta y abre WolmutiPing.exe.",
+   "Tus datos se quedan en la carpeta dati-data junto al programa."
+  ]
+ },
+ "linux": {
+  "IT": [
+   "Estrai l'archivio e avvia ./wolmuti-ping.",
+   "I dati restano nella cartella dati-data accanto al programma."
+  ],
+  "EN": [
+   "Extract the archive and start ./wolmuti-ping.",
+   "Your data stays in the dati-data folder next to the program."
+  ],
+  "FR": [
+   "Extrais l'archive et lance ./wolmuti-ping.",
+   "Tes données restent dans le dossier dati-data à côté du programme."
+  ],
+  "PT": [
+   "Extrai o arquivo e inicia ./wolmuti-ping.",
+   "Os teus dados ficam na pasta dati-data ao lado do programa."
+  ],
+  "ES": [
+   "Extrae el archivo e inicia ./wolmuti-ping.",
+   "Tus datos se quedan en la carpeta dati-data junto al programa."
+  ]
+ },
+ "mac": {
+  "IT": [
+   "Trascina \"Wolmuti Ping\" in Applicazioni e aprilo. Al primo avvio macOS avvisa che lo",
+   "sviluppatore non è verificato: Impostazioni di Sistema > Privacy e sicurezza > Apri comunque.",
+   "Quando chiede l'accesso alla rete locale scegli Consenti.",
+   "Uso portatile: crea una cartella \"dati-data\" accanto all'app e i dati resteranno lì."
+  ],
+  "EN": [
+   "Drag \"Wolmuti Ping\" to Applications and open it. On first launch macOS warns that the",
+   "developer is not verified: System Settings > Privacy & Security > Open Anyway.",
+   "When asked for local network access choose Allow.",
+   "Portable use: create a \"dati-data\" folder next to the app and your data will stay there."
+  ],
+  "FR": [
+   "Fais glisser « Wolmuti Ping » dans Applications et ouvre-le. Au premier lancement, macOS",
+   "signale que le développeur n'est pas vérifié : Réglages Système > Confidentialité et",
+   "sécurité > Ouvrir quand même. Pour l'accès au réseau local, choisis Autoriser.",
+   "Usage portable : crée un dossier « dati-data » à côté de l'app et tes données y resteront."
+  ],
+  "PT": [
+   "Arrasta \"Wolmuti Ping\" para Aplicações e abre-o. No primeiro arranque o macOS avisa que o",
+   "programador não está verificado: Definições do Sistema > Privacidade e segurança > Abrir na mesma.",
+   "Quando pedir acesso à rede local, escolhe Permitir.",
+   "Uso portátil: cria uma pasta \"dati-data\" ao lado da app e os teus dados ficam lá."
+  ],
+  "ES": [
+   "Arrastra \"Wolmuti Ping\" a Aplicaciones y ábrelo. En el primer inicio macOS avisa de que el",
+   "desarrollador no está verificado: Ajustes del Sistema > Privacidad y seguridad > Abrir igualmente.",
+   "Cuando pida acceso a la red local, elige Permitir.",
+   "Uso portátil: crea una carpeta \"dati-data\" junto a la app y tus datos se quedarán ahí."
+  ]
+ },
+ "dati": {
+  "IT": "Qui il programma portatile salva indirizzi, registri e impostazioni. Non cancellare questa cartella.",
+  "EN": "The portable program saves addresses, logs and settings here. Do not delete this folder.",
+  "FR": "Le programme portable enregistre ici adresses, journaux et paramètres. Ne supprime pas ce dossier.",
+  "PT": "O programa portátil guarda aqui endereços, registos e definições. Não apagues esta pasta.",
+  "ES": "El programa portátil guarda aquí direcciones, registros y ajustes. No borres esta carpeta."
+ },
+ "rete": {
+  "IT": "Serve a controllare con il ping i dispositivi della tua rete.",
+  "EN": "Needed to ping the devices on your network.",
+  "FR": "Nécessaire pour contrôler par ping les appareils de ton réseau.",
+  "PT": "Necessário para verificar com ping os dispositivos da tua rede.",
+  "ES": "Necesario para comprobar con ping los dispositivos de tu red."
+ }
+}

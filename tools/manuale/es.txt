@@ -1,0 +1,88 @@
+@title Manual de uso
+@sub Comprueba hasta 200 direcciones a la vez y te avisa cuando una no responde. Para Windows, Mac y Linux.
+@toc Índice
+# Qué hace
+Wolmuti Ping, antes llamado Universal Ping, comprueba de forma continua si uno o más dispositivos responden: routers, servidores, cámaras, impresoras, sitios web. Funciona con direcciones de tu red y externas, hasta 200 a la vez. Guarda cada ping en un archivo y te avisa con un sonido, una pantalla de alarma, una notificación o un correo.
+> **Versión beta.** El programa es gratuito y puede contener errores. Se ofrece sin garantía, dentro de los límites de la ley. No lo uses como única alarma para instalaciones críticas o para la seguridad de las personas. Comprueba solo dispositivos tuyos o que tengas autorización para comprobar.
+# Instalación
+| Ordenador | Archivo | Cómo se inicia
+| Windows 10 y 11 | `Windows_x64_Setup.exe` | Doble clic y sigue los pasos. No hacen falta permisos de administrador.
+| Windows con procesador ARM | `Windows_arm64_Setup.exe` | Igual que arriba.
+| Windows sin instalar | `Windows_…_Portable.zip` | Extrae todo el zip en una carpeta y abre `WolmutiPing.exe`.
+| Mac, macOS 13 o posterior | `macOS_universal.zip` | Arrastra Wolmuti Ping a Aplicaciones. Sirve para todos los Mac, Intel y Apple Silicon.
+| Ubuntu, Debian | `Linux_x64.deb`, `Linux_arm64.deb` | `sudo apt install ./archivo.deb`
+| Fedora, openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo dnf install ./archivo.rpm`
+| Linux sin instalar | `Linux_…_Portable.tar.gz` | Extrae e inicia `./wolmuti-ping`.
+La versión portátil guarda direcciones, registros y ajustes en la carpeta `dati-data` junto al programa. En Mac basta con crear una carpeta con ese nombre junto a la app. El programa se abre en una ventana de Edge, Chrome, Chromium o Brave; si no están, usa el navegador predeterminado.
+## Avisos en el primer inicio
+El programa todavía no tiene firma digital, así que el ordenador puede mostrar un aviso.
+- **Windows:** elige **Más información** y luego **Ejecutar de todas formas**.
+- **Mac:** intenta abrirlo una vez, después ve a Ajustes del Sistema, **Privacidad y seguridad**, y pulsa **Abrir igualmente**. Cuando pida acceso a la red local, elige **Permitir**.
+# El primer ping
+1. En [[nav_ping]] escribe una dirección, por ejemplo `192.168.1.1` o `example.com`. Puedes escribir varias, separadas por comas.
+1. Elige cada cuánto y durante cuánto tiempo. [[unlimited]] continúa hasta que lo detengas.
+1. Pulsa [[start]].
+!ping
+El dial muestra la dirección elegida en la lista: cada marca es un ping, y cuanto más larga, más lenta fue la respuesta. Las marcas rojas enteras son los pings perdidos. [[reset]] vuelve a contar desde cero, [[report]] abre una página para imprimir o guardar en PDF.
+# Iniciar y detener
+Cada dirección es independiente: [[start]] y [[stop]] actúan solo en su fila. Para actuar sobre un grupo, marca las casillas que quieras y usa los botones de encima de la lista. Las demás direcciones siguen sin interrupciones.
+# Añadir, importar, quitar
+Todo se hace en la página [[nav_addr]].
+!addr
+- **Añadir:** escribe una dirección por línea, con el nombre si quieres: `192.168.1.20; Archivo`.
+- [[import]]: lee CSV, .xlsx y texto. Antes de confirmar ves las filas erróneas y las direcciones ya presentes.
+- [[export_list]]: guarda la lista, que también puedes importar en otro ordenador.
+- [[remove]]: quita una dirección, o las marcadas. Los registros ya guardados se quedan.
+Ejemplo de archivo CSV. Puerto e Intervalo son opcionales; con un puerto, la comprobación usa TCP en lugar del ping.
+```
+Nombre;Dirección;Puerto;Intervalo
+Router oficina;192.168.1.1;;1
+Archivo;192.168.1.20;;5
+Sitio;example.com;443;30
+```
+# Opciones de una dirección
+Pulsa [[options]] en la fila, o antes de iniciar un nuevo ping.
+!opt
+| Opción | Para qué sirve
+| [[check_type]] | Ping (ICMP) es el clásico. [[tcp_port]] sirve para dispositivos que bloquean el ping, con un puerto abierto como 443 u 80.
+| [[for_long]] | De 1 minuto a infinito. Con [[custom]] eliges segundos, minutos, horas, días o un número de pings.
+| [[timeout_ms]] | Tras cuántos milisegundos sin respuesta el ping está perdido.
+| [[alert_after]] | 1 avisa enseguida. 3 o más evita avisos inútiles, por ejemplo sin cable.
+| [[repeat_min]] | Repite el aviso mientras la dirección no responde.
+| [[what_save]] | Todos los pings, o solo los perdidos y los eventos.
+# Avisos
+Cuando una dirección no responde aparece la pantalla de alarma. [[got_it]] la cierra y detiene el sonido, [[snooze]] suspende sonido y pantalla. Comprobaciones y registros continúan siempre.
+!alarm
+## Correo con tu servicio de correo
+En [[nav_alerts]] introduce los datos de tu servicio de correo y pulsa [[smtp_test]].
+!alerts
+- Normalmente hace falta STARTTLS con el puerto 587, o SSL/TLS con el puerto 465.
+- Algunos servicios piden una contraseña de aplicación en lugar de la normal.
+- La contraseña queda cifrada en este ordenador.
+- Sin Internet, el correo espera hasta 24 horas y sale cuando vuelve la conexión.
+# Registro
+La página [[nav_log]] muestra inicios, paradas, direcciones que no responden y que vuelven. [[open_folder]] muestra un archivo CSV al día por cada dirección, para abrir con una hoja de cálculo. Los archivos se conservan 90 días: el número se cambia en [[nav_settings]], con 0 no se borran nunca.
+# Ventana cerrada e inicio automático
+Si cierras la ventana, los pings continúan en segundo plano: vuelve a abrir el programa para verlos. Para detener todo usa [[nav_quit]]. En [[nav_settings]] puedes iniciar el programa con el ordenador, reanudar los pings que estaban activos e impedir la suspensión. Si el ordenador se suspende, los pings se detienen y se reanudan al despertar.
+# Actualizaciones
+En [[nav_settings]] pulsa [[upd_check]]. El programa descarga la nueva versión, comprueba que es auténtica y la instala. Direcciones, registros y ajustes se conservan. Si algo falla, se queda la versión que tenías.
+# Línea de comandos
+```
+uping 192.168.1.1                  sin fin, Ctrl+C para detener
+uping 192.168.1.1 -n 100           100 pings
+uping example.com -t 8h -i 5000    durante 8 horas, uno cada 5 segundos
+```
+En Windows el comando es `uping.exe`, en la carpeta del programa. En Linux instalado es `uping`, en la versión portátil `./wolmuti-ping`.
+# Si algo va mal
+| Problema | Qué hacer
+| Un dispositivo encendido aparece apagado | Quizá bloquea el ping, como suelen hacer los ordenadores con cortafuegos. Prueba con [[tcp_port]].
+| Demasiados avisos | Sube a 3 o más los pings perdidos seguidos.
+| En Mac no responde ningún dispositivo local | Activa Wolmuti Ping en Ajustes del Sistema, Privacidad y seguridad, Red local.
+| El correo no sale | Pulsa [[smtp_test]] y lee el mensaje.
+| En Linux no se oye el sonido | Hace falta `paplay`, `pw-play` o `aplay`, normalmente ya presente.
+# Desinstalar
+En Windows usa los ajustes de aplicaciones: al final eliges si quieres borrar también tus datos. En Mac y Linux, y en la versión portátil, pulsa antes [[wipe]] en [[nav_settings]] si no quieres dejar nada, y después elimina el programa.
+# Privacidad, condiciones y asistencia
+Direcciones, registros y ajustes se quedan en tu ordenador. En cada instalación o actualización se envía un mensaje anónimo, que puedes desactivar en [[nav_settings]]. Las estadísticas diarias son opcionales y están desactivadas. Los correos pasan solo por el servicio de correo que elijas.
+Las condiciones completas están en [[nav_support]], [[license]], y en el archivo `LICENZA-LICENSE.txt`. Para problemas, ideas o preguntas usa [[nav_support]] o escribe a **support@wolmuti.com**.
+Los nombres de otros productos se citan solo para indicar la compatibilidad y pertenecen a sus respectivos titulares. Wolmuti no está vinculada a ellos ni aprobada por ellos.

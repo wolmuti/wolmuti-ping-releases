@@ -1,0 +1,6 @@
+dist/
+*.syso
+*.exe
+uping
+chiave*
+__pycache__/

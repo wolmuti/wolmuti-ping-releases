@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Wolmuti Ping
+GenericName=Continuous ping
+GenericName[it]=Ping continuo
+GenericName[fr]=Ping continu
+GenericName[pt]=Ping contínuo
+GenericName[es]=Ping continuo
+Comment=Continuous ping with logs and alerts
+Comment[it]=Ping continuo con registri e avvisi
+Comment[fr]=Ping continu avec journaux et alertes
+Comment[pt]=Ping contínuo com registos e avisos
+Comment[es]=Ping continuo con registros y avisos
+Exec=universal-ping
+Icon=universal-ping
+Terminal=false
+Categories=Network;Utility;
+Keywords=ping;network;rete;réseau;rede;red;monitor;

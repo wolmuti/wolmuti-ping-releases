@@ -1,0 +1,88 @@
+@title User manual
+@sub Checks up to 200 addresses together and alerts you when one does not respond. For Windows, Mac and Linux.
+@toc Contents
+# What it does
+Wolmuti Ping, formerly called Universal Ping, continuously checks whether one or more devices respond: routers, servers, cameras, printers, websites. It works with addresses inside and outside your network, up to 200 together. It saves every ping to a file and alerts you with a sound, an alarm screen, a notification or an email.
+> **Beta version.** The program is free and may contain errors. It is provided without warranty, within the limits of the law. Do not use it as the only alarm for critical systems or for people’s safety. Only check devices that are yours or that you are authorised to check.
+# Installation
+| Computer | File | How to start
+| Windows 10 and 11 | `Windows_x64_Setup.exe` | Double-click and follow the steps. No administrator rights needed.
+| Windows with an ARM processor | `Windows_arm64_Setup.exe` | Same as above.
+| Windows without installing | `Windows_…_Portable.zip` | Extract the whole zip to a folder and open `WolmutiPing.exe`.
+| Mac, macOS 13 or later | `macOS_universal.zip` | Drag Wolmuti Ping to Applications. It works on every Mac, Intel and Apple Silicon.
+| Ubuntu, Debian | `Linux_x64.deb`, `Linux_arm64.deb` | `sudo apt install ./filename.deb`
+| Fedora, openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo dnf install ./filename.rpm`
+| Linux without installing | `Linux_…_Portable.tar.gz` | Extract and start `./wolmuti-ping`.
+The portable version keeps addresses, logs and settings in the `dati-data` folder next to the program. On a Mac, just create a folder with this name next to the app. The program opens in an Edge, Chrome, Chromium or Brave window; if none is present, it uses the default browser.
+## Warnings on first launch
+The program is not digitally signed yet, so your computer may show a warning.
+- **Windows:** choose **More info**, then **Run anyway**.
+- **Mac:** try to open it once, then go to System Settings, **Privacy & Security**, and press **Open Anyway**. When asked for local network access choose **Allow**.
+# Your first ping
+1. In [[nav_ping]] type an address, for example `192.168.1.1` or `example.com`. You can type several, separated by commas.
+1. Choose how often and for how long. [[unlimited]] runs until you stop it.
+1. Press [[start]].
+!ping
+The dial shows the address selected in the list: each mark is a ping, and the longer it is, the slower the reply. Full red marks are lost pings. [[reset]] starts the counts from zero, [[report]] opens a page to print or save as PDF.
+# Starting and stopping
+Every address is independent: [[start]] and [[stop]] only affect their own row. To act on a group, tick the boxes you want and use the buttons above the list. The other addresses keep running without interruption.
+# Adding, importing, removing
+Everything is on the [[nav_addr]] page.
+!addr
+- **Adding:** type one address per line, with a name if you like: `192.168.1.20; Storage`.
+- [[import]]: reads CSV, .xlsx and text. Before confirming you see the wrong rows and the addresses already in the list.
+- [[export_list]]: saves the list, which you can also import on another computer.
+- [[remove]]: removes one address, or the ticked ones. Logs already saved are kept.
+Sample CSV file. Port and Interval are optional; with a port, the check uses TCP instead of ping.
+```
+Name;Address;Port;Interval
+Office router;192.168.1.1;;1
+Storage;192.168.1.20;;5
+Website;example.com;443;30
+```
+# Options of an address
+Press [[options]] on the row, or before starting a new ping.
+!opt
+| Option | What it is for
+| [[check_type]] | Ping (ICMP) is the classic one. [[tcp_port]] is for devices that block ping, with an open port such as 443 or 80.
+| [[for_long]] | From 1 minute to unlimited. With [[custom]] you choose seconds, minutes, hours, days or a number of pings.
+| [[timeout_ms]] | After how many milliseconds without a reply the ping is lost.
+| [[alert_after]] | 1 alerts at once. 3 or more avoids needless alerts, for example on a wireless network.
+| [[repeat_min]] | Repeats the alert until the address responds.
+| [[what_save]] | All pings, or only lost ones and events.
+# Alerts
+When an address does not respond the alarm screen appears. [[got_it]] closes it and stops the sound, [[snooze]] suspends sound and screen. Checks and logs continue in any case.
+!alarm
+## Email through your mail service
+In [[nav_alerts]] enter the details of your mail service and press [[smtp_test]].
+!alerts
+- You usually need STARTTLS with port 587, or SSL/TLS with port 465.
+- Some services ask for an app password instead of the normal one.
+- The password stays encrypted on this computer.
+- If the Internet is down, the email waits up to 24 hours and leaves when the connection is back.
+# Log
+The [[nav_log]] page lists starts, stops, addresses that do not respond and addresses that come back. [[open_folder]] shows one CSV file per day for each address, to open with a spreadsheet. Files are kept for 90 days: change the number in [[nav_settings]], with 0 they are never deleted.
+# Closed window and automatic start
+If you close the window the pings continue in the background: open the program again to see them. To stop everything use [[nav_quit]]. In [[nav_settings]] you can start the program with the computer, resume the pings that were running and prevent sleep. If the computer sleeps, pings stop and resume when it wakes up.
+# Updates
+In [[nav_settings]] press [[upd_check]]. The program downloads the new version, checks that it is authentic and installs it. Addresses, logs and settings are kept. If something fails, the version you had stays in place.
+# Command line
+```
+uping 192.168.1.1                  endless, Ctrl+C to stop
+uping 192.168.1.1 -n 100           100 pings
+uping example.com -t 8h -i 5000    for 8 hours, one every 5 seconds
+```
+On Windows the command is `uping.exe`, in the program folder. On installed Linux it is `uping`, in the portable version `./wolmuti-ping`.
+# If something goes wrong
+| Problem | What to do
+| A device that is on shows as off | It may block ping, as computers with a firewall often do. Try [[tcp_port]].
+| Too many alerts | Raise the pings lost in a row to 3 or more.
+| On a Mac no local device responds | Turn on Wolmuti Ping in System Settings, Privacy & Security, Local Network.
+| The email does not leave | Press [[smtp_test]] and read the message.
+| No sound on Linux | `paplay`, `pw-play` or `aplay` is needed, usually already present.
+# Uninstalling
+On Windows use the app settings: at the end you choose whether to delete your data too. On Mac and Linux, and in the portable version, first press [[wipe]] in [[nav_settings]] if you want to leave nothing behind, then remove the program.
+# Privacy, terms and support
+Addresses, logs and settings stay on your computer. Each installation or update sends one anonymous message, which you can turn off in [[nav_settings]]. Daily statistics are optional and off. Emails only go through the mail service you choose.
+The full terms are in [[nav_support]], [[license]], and in the `LICENZA-LICENSE.txt` file. For problems, ideas or questions use [[nav_support]] or write to **support@wolmuti.com**.
+The names of other products are mentioned only to indicate compatibility and belong to their respective owners. Wolmuti is not affiliated with them or endorsed by them.
