@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Crea tutti i pacchetti da Linux: python3 tools/build.py VERSIONE CARTELLA [--site URL] [--pubkey CHIAVE]
+"""Crea tutti i pacchetti da Linux: python3 tools/build.py VERSIONE CARTELLA [--site URL] [--pubkey CHIAVE] [--label VERSIONE]
+--label serve solo alle prove: il programma dichiara un'altra versione, così si prova l'aggiornamento.
 Servono: go, makensis, nfpm, go-winres, rcodesign, google-chrome (icone), ImageMagick."""
 import argparse, json, os, shutil, struct, subprocess, tarfile, tempfile, zipfile
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-a = argparse.ArgumentParser(); a.add_argument('version'); a.add_argument('out'); a.add_argument('--site'); a.add_argument('--pubkey'); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('version'); a.add_argument('out'); a.add_argument('--site'); a.add_argument('--pubkey'); a.add_argument('--label'); a = a.parse_args()
 V, OUT, SHORT = a.version, os.path.abspath(a.out), a.version.split('-')[0]
 W = tempfile.mkdtemp(prefix='uping-'); os.makedirs(OUT, exist_ok=True)
 os.environ['PATH'] += ':' + os.path.expanduser('~/go/bin')
@@ -37,7 +38,7 @@ res = {"RT_GROUP_ICON": {"APP": {"0000": "ic/icon.ico"}}, "RT_MANIFEST": {"#1": 
 json.dump(res, open(W + '/winres.json', 'w'))
 run('go-winres', 'make', '--in', W + '/winres.json', '--out', R + '/rsrc', '--arch', 'amd64,arm64', cwd=R)
 
-ld = f'-s -w -X main.version={V}' + (f' -X main.siteURL={a.site}' if a.site else '') + (f' -X main.updateKey={a.pubkey}' if a.pubkey else '')
+ld = f'-s -w -X main.version={a.label or V}' + (f' -X main.siteURL={a.site}' if a.site else '') + (f' -X main.updateKey={a.pubkey}' if a.pubkey else '')
 def build(goos, arch, out, extra=''):
     run('go', 'build', '-trimpath', '-ldflags', ld + extra, '-o', out, '.', cwd=R, env={**os.environ, 'CGO_ENABLED': '0', 'GOOS': goos, 'GOARCH': arch})
 try:

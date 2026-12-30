@@ -2,6 +2,11 @@
 
 Le stesse novità sono nel programma in cinque lingue: `web/lang/*.json`, chiave `news_text`.
 
+## Versione 0.1.0-beta.3
+
+### Modificato
+- Le email di avviso riportano il nome nuovo anche nelle intestazioni tecniche.
+
 ## Versione 0.1.0-beta.2
 
 ### Aggiunto

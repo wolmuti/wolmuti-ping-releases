@@ -6,6 +6,7 @@ Ping continuo con registri e avvisi per Windows, macOS e Linux. Go senza cgo, in
 - Immagini dei manuali: `node tools/anteprime.js CARTELLA_PLAYWRIGHT`
 - Manuali in cinque lingue: `python3 tools/manuale.py` (testi in `tools/manuale/`)
 - Pacchetti: `python3 tools/build.py VERSIONE CARTELLA` (esegue prima le prove; servono makensis, nfpm, go-winres, rcodesign, google-chrome, ImageMagick)
+- Prove dei pacchetti su Windows, Mac e Linux veri, anche ARM: `tools/prova.py`. Su GitHub partono con un invio al ramo `prove` (`.github/workflows/controlli.yml`)
 - Firma degli aggiornamenti: `go run tools/sign.go -key CHIAVE_PRIVATA -version VERSIONE -dir CARTELLA`
 - Vulnerabilità: `govulncheck ./...`; chiavi dimenticate: `gitleaks dir .`
 
