@@ -1,14 +1,15 @@
-# Universal Ping (BETA) · by wolmuti
+# Wolmuti Ping (BETA)
 
-Pacchetti di **Universal Ping**, il ping continuo gratuito con log e avvisi (Windows, macOS, Linux; italiano e inglese).
-Packages of **Universal Ping**, the free continuous ping tool with logs and alerts (Windows, macOS, Linux; Italian and English).
+**wolmuti.com**: [Italiano](https://wolmuti.com/it/wolmuti-ping/) · [English](https://wolmuti.com/en/wolmuti-ping-en/) · [Français](https://wolmuti.com/fr/wolmuti-ping-fr/) · [Português](https://wolmuti.com/pt/wolmuti-ping-pt/) · [Español](https://wolmuti.com/es/wolmuti-ping-es/)
 
-**Scarica dal sito / Download from: https://wolmuti.com/it/universal-ping/**
+- **IT** Controlla fino a 200 indirizzi insieme e ti avvisa quando uno non risponde. Gratis per Windows, Mac e Linux.
+- **EN** Checks up to 200 addresses together and alerts you when one does not respond. Free for Windows, Mac and Linux.
+- **FR** Contrôle jusqu’à 200 adresses à la fois et t’avertit quand l’une d’elles ne répond pas. Gratuit pour Windows, Mac et Linux.
+- **PT** Verifica até 200 endereços ao mesmo tempo e avisa-te quando um não responde. Grátis para Windows, Mac e Linux.
+- **ES** Comprueba hasta 200 direcciones a la vez y te avisa cuando una no responde. Gratis para Windows, Mac y Linux.
 
-I file di ogni versione sono nella cartella con il suo numero, per esempio `v0.1.0-beta.1`. / Each version's files are in the folder with its number, for example `v0.1.0-beta.1`.
+Qui ci sono solo i file da scaricare, in una cartella per versione, con la licenza (`LICENZA-LICENSE.txt`), le impronte (`SHA256.txt`) e i manuali. I file `_update_` servono all'aggiornamento automatico. / This repository only holds the files to download, one folder per version, with the licence, the SHA-256 checksums and the manuals. The `_update_` files are for the automatic update.
 
-> **BETA**: versione di prova gratuita, fornita senza garanzie; può contenere errori. Il programma non è ancora firmato digitalmente: la firma arriverà con la versione ufficiale. Usalo solo verso dispositivi tuoi o che sei autorizzato a controllare. Licenza e condizioni nel file `LICENZA-LICENSE.txt` di ogni versione e al primo avvio.
->
-> **BETA**: free test version, provided without warranty; it may contain bugs. The program is not digitally signed yet: signing will come with the official release. Use it only towards devices you own or are authorised to check. License and terms in each version's `LICENZA-LICENSE.txt` and on first launch.
+Versione di prova gratuita, fornita senza garanzie: può contenere errori e non è ancora firmata digitalmente. / Free trial version, provided without warranty: it may contain errors and is not digitally signed yet.
 
-Assistenza / Support: support@wolmuti.com
+Assistenza / Support: support@wolmuti.com · Sicurezza / Security: [SECURITY.md](SECURITY.md)
