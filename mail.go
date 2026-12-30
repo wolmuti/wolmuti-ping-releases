@@ -290,7 +290,7 @@ func buildMail(from *mail.Address, to []string, subject, body, host string) []by
 	}
 	body += "\n-- \nWolmuti Ping, wolmuti.com, " + T("m_computer") + ": " + host + "\n"
 	var b bytes.Buffer
-	fmt.Fprintf(&b, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@universal-ping>\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n",
+	fmt.Fprintf(&b, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@wolmuti-ping>\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n",
 		from.String(), strings.Join(to, ", "), mime.BEncoding.Encode("UTF-8", subject), time.Now().Format(time.RFC1123Z), newID(12))
 	e := base64.StdEncoding.EncodeToString([]byte(strings.ReplaceAll(body, "\n", "\r\n")))
 	for len(e) > 76 {
