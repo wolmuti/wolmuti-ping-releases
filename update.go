@@ -286,7 +286,8 @@ func apply(a *App, kind, dir, pkg string) error {
 	case strings.HasPrefix(kind, "linux-deb"), strings.HasPrefix(kind, "linux-rpm"):
 		cmd := []string{"dpkg", "-i", pkg}
 		if strings.HasPrefix(kind, "linux-rpm") {
-			cmd = []string{"rpm", "-U", pkg}
+			// Il pacchetto è già stato controllato con la nostra firma: rpm 6 rifiuta quelli senza firma GPG.
+			cmd = []string{"rpm", "-U", "--nosignature", pkg}
 		}
 		if os.Geteuid() != 0 {
 			if _, err := exec.LookPath("pkexec"); err != nil {

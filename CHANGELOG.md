@@ -8,6 +8,9 @@ Le stesse novità sono nel programma in cinque lingue: `web/lang/*.json`, chiave
 - Il programma si chiama Wolmuti Ping anche nei file delle copie già installate. Se avevi creato un collegamento alla versione portatile, ricrealo.
 - Le email di avviso riportano il nome nuovo anche nelle intestazioni tecniche.
 
+### Risolto
+- Su Fedora recente l’aggiornamento dal programma non veniva accettato. Da questa versione funziona; per arrivarci scarica una volta il pacchetto .rpm dal sito.
+
 ## Versione 0.1.0-beta.2
 
 ### Aggiunto

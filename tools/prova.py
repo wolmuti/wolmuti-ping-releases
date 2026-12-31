@@ -4,7 +4,7 @@ python3 tools/prova.py CARTELLA_VECCHIA CARTELLA_NUOVA VERSIONE [TIPO...]
 VERSIONE è quella nuova. Il tipo «nomi-vecchi» parte dai pacchetti _update_ con i nomi interni di Universal Ping.
 I pacchetti vanno creati con --site http://127.0.0.1:7080 e una chiave di prova: nulla arriva a wolmuti.com.
 Su Linux va eseguito come root. Le schermate finiscono in ./schermate."""
-import base64, glob, http.cookiejar, http.server, json, os, platform, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, zipfile
+import base64, glob, http.client, http.cookiejar, http.server, json, os, platform, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, zipfile
 
 OLD, NEW, V = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3]
 S = {'Windows': 'win', 'Darwin': 'mac'}.get(platform.system(), 'linux')
@@ -85,7 +85,7 @@ def install(kind, T):
         r = run('dpkg', '-i', f'{P}Linux_{A}.deb'); ok('pacchetto .deb', r.returncode == 0, r.text[-120:] if r.returncode else '')
         return '/usr/bin/wolmuti-ping', '/usr/bin/uping', (os.environ.get('XDG_DATA_HOME') or h + '/.local/share') + '/universal-ping'
     if kind == 'rpm':
-        r = run('rpm', '-i', '--nodeps', f'{P}Linux_{A}.rpm'); ok('pacchetto .rpm', r.returncode == 0, r.text[-120:] if r.returncode else '')
+        r = run('dnf', '-y', 'install', f'{P}Linux_{A}.rpm', t=400); ok('pacchetto .rpm', r.returncode == 0, r.text[-120:] if r.returncode else '')
         return '/usr/bin/wolmuti-ping', '/usr/bin/uping', (os.environ.get('XDG_DATA_HOME') or h + '/.local/share') + '/universal-ping'
     run('tar', 'xzf', f'{U}Linux_{A}.tar.gz' if old else f'{P}Linux_{A}_Portable.tar.gz', '-C', T); b = T + ('/UniversalPing' if old else '/WolmutiPing'); os.makedirs(b + '/dati-data', exist_ok=True)
     e = b + ('/universal-ping' if old else '/wolmuti-ping'); return e, e, b + '/dati-data'
@@ -137,7 +137,7 @@ def prova(kind):
             j = instance(data, 1)
             if j: f = client(j); s = f('state')
             if s.get('version') == V: break
-        except (OSError, ValueError): pass
+        except (OSError, ValueError, http.client.HTTPException): pass
     if not ok(f'aggiornato da {old} a {V}', s.get('version') == V, s.get('version') or c):
         try: print(open(data + '/universal-ping.log', encoding='utf-8').read()[-1500:])
         except OSError: pass

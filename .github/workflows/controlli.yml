@@ -93,7 +93,7 @@ jobs:
         run: |
           sudo --preserve-env=PROVA_ARM python3 tools/prova.py out/beta2 out/nuova "$V"
           sudo --preserve-env=PROVA_ARM python3 tools/prova.py out/vecchia out/nuova "$V" portatile deb
-          docker run --rm -e PROVA_ARM -v "$PWD:/p" -w /p fedora:latest sh -c "dnf -qy install python3 iputils >/dev/null && python3 tools/prova.py out/beta2 out/nuova $V rpm"
+          docker run --rm -e PROVA_ARM -v "$PWD:/p" -w /p fedora:latest sh -c "dnf -qy install python3 iputils >/dev/null && python3 tools/prova.py out/vecchia out/nuova $V rpm"
       - name: Pacchetti (Windows e Mac)
         if: runner.os != 'Linux'
         shell: bash
@@ -103,6 +103,7 @@ jobs:
           $P tools/prova.py out/vecchia out/nuova "$V" $([ "$RUNNER_OS" = Windows ] && echo portatile installer || echo app)
       - uses: actions/upload-artifact@v7
         if: always()
+        continue-on-error: true
         with:
           name: schermate-${{ matrix.os }}
           path: schermate
