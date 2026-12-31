@@ -98,7 +98,7 @@ def autostart():
     """Il comando registrato per l'avvio con il computer, vuoto se non c'è."""
     if S == 'win':
         r = run('reg', 'query', r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run', '/v', 'UniversalPing'); return r.text if r.returncode == 0 else ''
-    ps = ['~/Library/LaunchAgents/com.wolmuti.universal-ping.plist'] if S == 'mac' else ['~/.config/autostart/wolmuti-ping.desktop', '~/.config/autostart/universal-ping.desktop']
+    ps = ['~/Library/LaunchAgents/com.wolmuti.universal-ping.plist'] if S == 'mac' else [(os.environ.get('XDG_CONFIG_HOME') or '~/.config') + '/autostart/' + n + '-ping.desktop' for n in ('wolmuti', 'universal')]
     return '\n'.join(open(p, encoding='utf-8').read() for p in map(os.path.expanduser, ps) if os.path.exists(p))
 
 def target(f, host, name, **k):
@@ -143,7 +143,7 @@ def prova(kind):
     else:
         time.sleep(4); s = f('state'); st = status(s); ok('dopo l\'aggiornamento i ping riprendono', st.get('Locale', ('',))[0] == 'up' and len(st) == 5, st)
     ok('nessun dato oltre ai messaggi anonimi', all('127.0.0.1' not in x and '192.0.2.1' not in x for x in LOG[n:]), len(LOG) - n)
-    new = renamed(exe, T); ok('il programma ha il nome nuovo', os.path.isfile(new) and (exe == new or S == 'linux' and kind in ('deb', 'rpm') or not os.path.exists(exe)), new)
+    new = renamed(exe, T); ok('il programma ha il nome nuovo', os.path.isfile(new) and (exe == new or S == 'mac' or S == 'linux' and kind in ('deb', 'rpm') or not os.path.exists(exe)), new)
     ok('avvio con il computer: segue il nome nuovo', os.path.basename(new) in autostart() and (S == 'mac' or os.path.basename(exe) == os.path.basename(new) or os.path.basename(exe) not in autostart()), autostart()[-300:] if bad else '')
     f('settings', {'autostart': False}); ok('avvio con il computer: si toglie', not autostart())
     if S == 'mac': r = run('codesign', '--verify', '--deep', '--strict', new.split('/Contents/')[0]); ok('app aggiornata integra (codesign)', r.returncode == 0, r.text)

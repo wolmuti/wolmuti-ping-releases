@@ -597,8 +597,14 @@ func (m *Manager) shutdown() {
 			it.gen++
 		}
 	}
+	ids := make([]string, 0, len(m.items))
+	for _, it := range m.items {
+		ids = append(ids, it.cfg.ID)
+	}
 	m.mu.Unlock()
-	m.log.flush()
+	for _, id := range ids {
+		m.log.close(id)
+	}
 	keepAwake(false)
 }
 

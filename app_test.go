@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -630,6 +631,9 @@ func TestNewPath(t *testing.T) {
 		{"/x/universal-ping", true, "/x/wolmuti-ping"}, {"/x/UniversalPing.exe", true, "/x/WolmutiPing.exe"}, {"/x/wolmuti-ping", true, ""}, {"/usr/bin/universal-ping", false, ""}, {"/x/altro", true, ""},
 		{"/A/Universal Ping.app/Contents/MacOS/wolmuti-ping", false, "/A/Wolmuti Ping.app"}, {"/A/Wolmuti Ping.app/Contents/MacOS/wolmuti-ping", false, ""}, {"/A/AppTranslocation/1/Universal Ping.app/Contents/MacOS/wolmuti-ping", false, ""},
 	} {
+		if runtime.GOOS == "windows" && strings.Contains(c.exe, ".app/") {
+			continue // le app per Mac si riconoscono solo dai percorsi con la barra /
+		}
 		if _, to := newPath(filepath.FromSlash(c.exe), c.portable); filepath.ToSlash(to) != c.to {
 			t.Errorf("%s: %q invece di %q", c.exe, to, c.to)
 		}
