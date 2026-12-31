@@ -75,7 +75,7 @@ jobs:
     timeout-minutes: 20
     env:
       V: ${{ needs.pacchetti.outputs.versione }}
-      PROVA_ARM: ${{ runner.arch == 'ARM64' && '1' || '0' }}
+      PROVA_ARM: ${{ (contains(matrix.os, 'arm') || matrix.os == 'macos-latest') && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
