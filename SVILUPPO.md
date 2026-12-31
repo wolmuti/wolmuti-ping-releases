@@ -1,4 +1,4 @@
-# Wolmuti Ping (BETA)
+# Wolmuti Ping: come è fatto e come si compila
 
 Ping continuo con registri e avvisi per Windows, macOS e Linux. Go senza cgo, interfaccia web locale in `web/`. Fino alla 0.1.0-beta.1 si chiamava Universal Ping.
 

@@ -1,4 +1,4 @@
-Leggi README.md prima di cambiare qualcosa, soprattutto «Nomi che non si cambiano».
+Leggi SVILUPPO.md prima di cambiare qualcosa, soprattutto «Nomi che non si cambiano».
 
 - Ogni testo visibile sta in `web/lang/*.json`, in cinque lingue. Mai testi nel codice.
 - Mai un comando che avvia o ferma tutti gli indirizzi insieme: si agisce su uno o su quelli spuntati.
