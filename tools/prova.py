@@ -64,6 +64,9 @@ def client(i):
         q = urllib.request.Request(u + '/api/' + p, data=None if b is None else json.dumps(b).encode(), headers={'Content-Type': 'application/json', 'Origin': u})
         try: return json.loads(o.open(q, timeout=60).read() or b'null')
         except urllib.error.HTTPError as e: return {'errore': f'{e.code} {e.read().decode()}'}
+        except ConnectionResetError:
+            if p != 'update/install': raise
+            return {} # con il sito finto lo scaricamento è istantaneo e il programma può chiudersi prima di rispondere
     return f
 
 def install(kind, T):
