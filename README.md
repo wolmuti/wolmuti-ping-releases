@@ -8,7 +8,9 @@
 - **PT** Verifica até 200 endereços ao mesmo tempo e avisa-te quando um não responde. Grátis para Windows, Mac e Linux.
 - **ES** Comprueba hasta 200 direcciones a la vez y te avisa cuando una no responde. Gratis para Windows, Mac y Linux.
 
-Qui ci sono solo i file da scaricare, in una cartella per versione, con la licenza (`LICENZA-LICENSE.txt`), le impronte (`SHA256.txt`) e i manuali. I file `_update_` servono all'aggiornamento automatico. / This repository only holds the files to download, one folder per version, with the licence, the SHA-256 checksums and the manuals. The `_update_` files are for the automatic update.
+I file da scaricare sono in una cartella per versione, con la licenza (`LICENZA-LICENSE.txt`), le impronte (`SHA256.txt`) e i manuali. I file `_update_` servono all'aggiornamento automatico. / The files to download are in one folder per version, with the licence, the SHA-256 checksums and the manuals. The `_update_` files are for the automatic update.
+
+Il codice sorgente è visibile a tutti, ma non è open source: vale la licenza in [legal](legal), tutti gli altri diritti restano a wolmuti. Come si compila: [SVILUPPO.md](SVILUPPO.md). / The source code is public to read, but it is not open source: the licence in [legal](legal) applies and all other rights remain with wolmuti.
 
 Versione di prova gratuita, fornita senza garanzie: può contenere errori e non è ancora firmata digitalmente. / Free trial version, provided without warranty: it may contain errors and is not digitally signed yet.
 

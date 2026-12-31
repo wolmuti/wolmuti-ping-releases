@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Wolmuti Ping</string>
+<key>CFBundleDisplayName</key><string>Wolmuti Ping</string>
+<key>CFBundleIdentifier</key><string>com.wolmuti.universal-ping</string>
+<key>CFBundleExecutable</key><string>wolmuti-ping</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleIconFile</key><string>icon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>@SHORT@</string>
+<key>CFBundleVersion</key><string>@SHORT@</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSLocalNetworkUsageDescription</key><string>Needed to ping the devices on your network.</string>
+<key>NSHumanReadableCopyright</key><string>© 2026 wolmuti</string>
+</dict></plist>

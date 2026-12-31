@@ -1,0 +1,10 @@
+dist/
+*.syso
+*.exe
+uping
+chiave*
+__pycache__/
+out/
+schermate/
+# le cartelle delle versioni contengono i file da scaricare
+!/v*/*.exe

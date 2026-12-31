@@ -1,0 +1,110 @@
+# A ogni modifica: prove del codice. Ogni lunedì: vulnerabilità nei componenti (GitHub avvisa per email se fallisce).
+# Sul ramo «prove»: crea i pacchetti con un sito e una chiave di prova e li usa su Windows, Mac e Linux veri, anche ARM.
+name: controlli
+on:
+  push:
+    branches: [main, prove]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  codice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  pacchetti:
+    if: github.ref == 'refs/heads/prove' || github.event_name == 'workflow_dispatch'
+    needs: codice
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      versione: ${{ steps.crea.outputs.versione }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Strumenti
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy nsis imagemagick
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
+          go install github.com/tc-hib/go-winres@v0.3.3
+          curl -fsSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components=1 -C "$HOME/go/bin"
+      - name: Pacchetti di prova, beta.2 con i nomi vecchi, versione finta e versione da provare
+        id: crea
+        run: |
+          V=$(sed -n 's/^var version = "\(.*\)"/\1/p' main.go)
+          echo "versione=$V" >> "$GITHUB_OUTPUT"
+          K=$(go run tools/sign.go -genkey "$RUNNER_TEMP/k")
+          git worktree add "$RUNNER_TEMP/beta2" 3a10d57
+          python3 "$RUNNER_TEMP/beta2/tools/build.py" 0.1.0-beta.2 out/beta2 --site http://127.0.0.1:7080 --pubkey "$K"
+          python3 tools/build.py "$V" out/vecchia --site http://127.0.0.1:7080 --pubkey "$K" --label 0.0.9
+          python3 tools/build.py "$V" out/nuova --site http://127.0.0.1:7080 --pubkey "$K"
+          go run tools/sign.go -key "$RUNNER_TEMP/k" -version "$V" -dir out/nuova
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacchetti
+          path: out
+          retention-days: 3
+          compression-level: 0
+
+  prove:
+    needs: pacchetti
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      V: ${{ needs.pacchetti.outputs.versione }}
+      PROVA_ARM: ${{ (contains(matrix.os, 'arm') || matrix.os == 'macos-latest') && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: go vet ./... && go test ./...
+        shell: bash
+      - uses: actions/download-artifact@v8
+        with:
+          name: pacchetti
+          path: out
+      - name: Pacchetti (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo --preserve-env=PROVA_ARM python3 tools/prova.py out/beta2 out/nuova "$V"
+          sudo --preserve-env=PROVA_ARM python3 tools/prova.py out/vecchia out/nuova "$V" portatile deb
+          docker run --rm -e PROVA_ARM -v "$PWD:/p" -w /p fedora:latest sh -c "dnf -qy install python3 iputils >/dev/null && python3 tools/prova.py out/beta2 out/nuova $V rpm"
+      - name: Pacchetti (Windows e Mac)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          P=$(command -v python3 || command -v python)
+          $P tools/prova.py out/beta2 out/nuova "$V"
+          $P tools/prova.py out/vecchia out/nuova "$V" $([ "$RUNNER_OS" = Windows ] && echo portatile installer || echo app)
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: schermate-${{ matrix.os }}
+          path: schermate
+          if-no-files-found: ignore
+          retention-days: 14

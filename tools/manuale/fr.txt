@@ -1,0 +1,88 @@
+@title Manuel d’utilisation
+@sub Contrôle jusqu’à 200 adresses à la fois et t’avertit quand l’une d’elles ne répond pas. Pour Windows, Mac et Linux.
+@toc Sommaire
+# À quoi ça sert
+Wolmuti Ping, auparavant appelé Universal Ping, contrôle en continu si un ou plusieurs appareils répondent : routeurs, serveurs, caméras, imprimantes, sites. Il fonctionne avec des adresses de ton réseau et externes, jusqu’à 200 à la fois. Il enregistre chaque ping dans un fichier et t’avertit par un son, un écran d’alarme, une notification ou un e-mail.
+> **Version bêta.** Le programme est gratuit et peut contenir des erreurs. Il est fourni sans garantie, dans les limites de la loi. Ne l’utilise pas comme seule alarme pour des installations critiques ou pour la sécurité des personnes. Contrôle seulement tes appareils ou ceux que tu es autorisé à contrôler.
+# Installation
+| Ordinateur | Fichier | Comment démarrer
+| Windows 10 et 11 | `Windows_x64_Setup.exe` | Double-clique et suis les étapes. Pas besoin des droits d’administrateur.
+| Windows avec processeur ARM | `Windows_arm64_Setup.exe` | Comme ci-dessus.
+| Windows sans installation | `Windows_…_Portable.zip` | Extrais tout le zip dans un dossier et ouvre `WolmutiPing.exe`.
+| Mac, macOS 13 ou ultérieur | `macOS_universal.zip` | Fais glisser Wolmuti Ping dans Applications. Il convient à tous les Mac, Intel et Apple Silicon.
+| Ubuntu, Debian | `Linux_x64.deb`, `Linux_arm64.deb` | `sudo apt install ./fichier.deb`
+| Fedora, openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo dnf install ./fichier.rpm`
+| Linux sans installation | `Linux_…_Portable.tar.gz` | Extrais et lance `./wolmuti-ping`.
+La version portable garde adresses, journaux et paramètres dans le dossier `dati-data` à côté du programme. Sur Mac, il suffit de créer un dossier avec ce nom à côté de l’app. Le programme s’ouvre dans une fenêtre d’Edge, Chrome, Chromium ou Brave ; s’il n’y en a pas, il utilise le navigateur par défaut.
+## Avertissements au premier lancement
+Le programme n’a pas encore de signature numérique, l’ordinateur peut donc afficher un avertissement.
+- **Windows :** choisis **Informations complémentaires**, puis **Exécuter quand même**.
+- **Mac :** essaie de l’ouvrir une fois, puis va dans Réglages Système, **Confidentialité et sécurité**, et appuie sur **Ouvrir quand même**. Pour l’accès au réseau local, choisis **Autoriser**.
+# Le premier ping
+1. Dans [[nav_ping]], écris une adresse, par exemple `192.168.1.1` ou `example.com`. Tu peux en écrire plusieurs, séparées par des virgules.
+1. Choisis la fréquence et la durée. [[unlimited]] continue jusqu’à ce que tu l’arrêtes.
+1. Appuie sur [[start]].
+!ping
+Le cadran montre l’adresse choisie dans la liste : chaque trait est un ping, et plus il est long, plus la réponse est lente. Les traits rouges entiers sont les pings perdus. [[reset]] remet les comptes à zéro, [[report]] ouvre une page à imprimer ou à enregistrer en PDF.
+# Démarrer et arrêter
+Chaque adresse est indépendante : [[start]] et [[stop]] agissent seulement sur leur ligne. Pour agir sur un groupe, coche les cases voulues et utilise les boutons au-dessus de la liste. Les autres adresses continuent sans interruption.
+# Ajouter, importer, supprimer
+Tout se fait dans la page [[nav_addr]].
+!addr
+- **Ajouter :** écris une adresse par ligne, avec un nom si tu veux : `192.168.1.20; Archives`.
+- [[import]] : lit CSV, .xlsx et texte. Avant de confirmer, tu vois les lignes erronées et les adresses déjà présentes.
+- [[export_list]] : enregistre la liste, que tu peux aussi importer sur un autre ordinateur.
+- [[remove]] : retire une adresse, ou celles que tu as cochées. Les journaux déjà enregistrés restent.
+Exemple de fichier CSV. Port et Intervalle sont facultatifs ; avec un port, le contrôle utilise TCP au lieu du ping.
+```
+Nom;Adresse;Port;Intervalle
+Routeur bureau;192.168.1.1;;1
+Archives;192.168.1.20;;5
+Site;example.com;443;30
+```
+# Options d’une adresse
+Appuie sur [[options]] dans la ligne, ou avant de démarrer un nouveau ping.
+!opt
+| Option | À quoi elle sert
+| [[check_type]] | Ping (ICMP) est le contrôle classique. [[tcp_port]] sert pour les appareils qui bloquent le ping, avec un port ouvert comme 443 ou 80.
+| [[for_long]] | De 1 minute à l’infini. Avec [[custom]], tu choisis secondes, minutes, heures, jours ou un nombre de pings.
+| [[timeout_ms]] | Après combien de millisecondes sans réponse le ping est perdu.
+| [[alert_after]] | 1 avertit tout de suite. 3 ou plus évite les alertes inutiles, par exemple sans câble.
+| [[repeat_min]] | Répète l’alerte tant que l’adresse ne répond pas.
+| [[what_save]] | Tous les pings, ou seulement les pings perdus et les événements.
+# Alertes
+Quand une adresse ne répond pas, l’écran d’alarme apparaît. [[got_it]] le ferme et arrête le son, [[snooze]] suspend le son et l’écran. Contrôles et journaux continuent dans tous les cas.
+!alarm
+## E-mail avec ta messagerie
+Dans [[nav_alerts]], saisis les données de ta messagerie et appuie sur [[smtp_test]].
+!alerts
+- Il faut en général STARTTLS avec le port 587, ou SSL/TLS avec le port 465.
+- Certains services demandent un mot de passe d’application au lieu du mot de passe normal.
+- Le mot de passe reste chiffré sur cet ordinateur.
+- Sans Internet, l’e-mail attend jusqu’à 24 heures et part au retour de la connexion.
+# Journal
+La page [[nav_log]] liste les démarrages, les arrêts, les adresses qui ne répondent pas et celles qui reviennent. [[open_folder]] montre un fichier CSV par jour pour chaque adresse, à ouvrir avec un tableur. Les fichiers restent 90 jours : le nombre se change dans [[nav_settings]], avec 0 ils ne sont jamais supprimés.
+# Fenêtre fermée et démarrage automatique
+Si tu fermes la fenêtre, les pings continuent en arrière-plan : rouvre le programme pour les revoir. Pour tout arrêter, utilise [[nav_quit]]. Dans [[nav_settings]], tu peux démarrer le programme avec l’ordinateur, reprendre les pings actifs et empêcher la mise en veille. Si l’ordinateur se met en veille, les pings s’arrêtent et reprennent au réveil.
+# Mises à jour
+Dans [[nav_settings]], appuie sur [[upd_check]]. Le programme télécharge la nouvelle version, vérifie qu’elle est authentique et l’installe. Adresses, journaux et paramètres restent. En cas d’échec, la version que tu avais reste en place.
+# Ligne de commande
+```
+uping 192.168.1.1                  sans fin, Ctrl+C pour arrêter
+uping 192.168.1.1 -n 100           100 pings
+uping example.com -t 8h -i 5000    pendant 8 heures, un toutes les 5 secondes
+```
+Sur Windows, la commande est `uping.exe`, dans le dossier du programme. Sur Linux installé, c’est `uping`, dans la version portable `./wolmuti-ping`.
+# En cas de problème
+| Problème | Que faire
+| Un appareil allumé apparaît éteint | Il bloque peut-être le ping, comme souvent les ordinateurs avec un pare-feu. Essaie [[tcp_port]].
+| Trop d’alertes | Monte à 3 ou plus les pings perdus de suite.
+| Sur Mac, aucun appareil local ne répond | Active Wolmuti Ping dans Réglages Système, Confidentialité et sécurité, Réseau local.
+| L’e-mail ne part pas | Appuie sur [[smtp_test]] et lis le message.
+| Pas de son sur Linux | Il faut `paplay`, `pw-play` ou `aplay`, en général déjà présent.
+# Désinstaller
+Sur Windows, utilise les paramètres des applications : à la fin, tu choisis si tu veux supprimer aussi tes données. Sur Mac et Linux, et dans la version portable, appuie d’abord sur [[wipe]] dans [[nav_settings]] si tu ne veux rien laisser, puis supprime le programme.
+# Confidentialité, conditions et assistance
+Adresses, journaux et paramètres restent sur ton ordinateur. À chaque installation ou mise à jour part un message anonyme, que tu peux désactiver dans [[nav_settings]]. Les statistiques quotidiennes sont facultatives et désactivées. Les e-mails passent seulement par la messagerie que tu choisis.
+Les conditions complètes sont dans [[nav_support]], [[license]], et dans le fichier `LICENZA-LICENSE.txt`. Pour un problème, une idée ou une question, utilise [[nav_support]] ou écris à **support@wolmuti.com**.
+Les noms d’autres produits sont cités uniquement pour indiquer la compatibilité et appartiennent à leurs titulaires respectifs. Wolmuti n’est ni liée à eux ni approuvée par eux.
