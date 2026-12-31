@@ -4,7 +4,7 @@ python3 tools/prova.py CARTELLA_VECCHIA CARTELLA_NUOVA VERSIONE [TIPO...]
 VERSIONE è quella nuova. Il tipo «nomi-vecchi» parte dai pacchetti _update_ con i nomi interni di Universal Ping.
 I pacchetti vanno creati con --site http://127.0.0.1:7080 e una chiave di prova: nulla arriva a wolmuti.com.
 Su Linux va eseguito come root. Le schermate finiscono in ./schermate."""
-import glob, http.cookiejar, http.server, json, os, platform, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, zipfile
+import base64, glob, http.cookiejar, http.server, json, os, platform, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, zipfile
 
 OLD, NEW, V = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3]
 S = {'Windows': 'win', 'Darwin': 'mac'}.get(platform.system(), 'linux')
@@ -38,10 +38,11 @@ def run(*c, t=180, **k):
     r.text = r.stdout.decode('utf-8', 'replace').strip(); return r
 
 def shot(n):
-    f = f'{SHOTS}/{n}.png'
+    f = f'{SHOTS}/{n}.jpg'
     try:
-        if S == 'win': run('powershell', '-NoProfile', '-Command', "Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('%s')" % f)
-        elif S == 'mac': run('screencapture', '-x', f, t=30)
+        if S == 'win': run('powershell', '-NoProfile', '-Command', "Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('%s',[Drawing.Imaging.ImageFormat]::Jpeg)" % f)
+        elif S == 'mac': run('screencapture', '-x', '-t', 'jpg', f, t=30); run('sips', '-Z', '1280', '-s', 'formatOptions', '60', f)
+        print('SCHERMATA', n, base64.b64encode(open(f, 'rb').read()).decode(), flush=True) # così si vede anche solo dal registro
     except Exception as e: print('     schermata non riuscita:', e)
 
 def instance(d, t=60):
